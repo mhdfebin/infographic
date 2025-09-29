@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive CV</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* New Professional Vision Palette: Light background, Dark Text, Teal Accent */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9; /* Light Gray/Off-White BG */
+            color: #1f2937; /* Dark Charcoal Text */
+            /* Subtle geometric background pattern with fixed attachment for Parallax effect */
+            background-image: radial-gradient(#d1d5db 0.5px, transparent 0.5px);
+            background-size: 15px 15px;
+            background-attachment: fixed;
+            background-repeat: repeat;
+        }
+        
+        /* Global transitions for all elements for smoother feel */
+        * {
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* 1. Dynamic Scroll Reveal CSS */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .scroll-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 40vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .card {
+            background-color: #ffffff; /* Pure White Card BG */
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0; /* Subtle border for definition */
+            margin-top: 1rem;
+        }
+        /* Timeline dot and line color */
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #00a8a8; /* Teal Accent */
+            border: 4px solid #f4f7f9; /* Match body BG */
+        }
+        /* Styling for the new flow chart boxes */
+        .flow-step {
+             @apply flex-shrink-0 w-full md:w-1/4 p-3 rounded-lg shadow-sm text-center bg-gray-50 hover:shadow-md hover:scale-[1.03] transition-all duration-300; /* Added scale for hover */
+        }
+        .flow-arrow {
+            @apply text-2xl text-[#00a8a8] font-bold rotate-90 md:rotate-0 flex-shrink-0 mx-2 my-2 md:my-0;
+        }
+
+        /* Pulsing Glow for Links */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 168, 168, 0.4); }
+            50% { box-shadow: 0 0 8px 3px rgba(0, 168, 168, 0.6); }
+        }
+        .contact-link:hover {
+            text-shadow: 0 0 2px #00a8a8;
+            animation: pulseGlow 1.5s infinite;
+        }
+
+        /* Hero Specific Styles */
+        .hero-card {
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+            transition: transform 0.5s ease-out;
+        }
+        .hero-card:hover {
+            transform: perspective(1000px) rotateX(1deg) rotateY(1deg) scale(1.01);
+            box-shadow: 0 30px 40px -10px rgba(0, 0, 0, 0.15), 0 10px 15px -7px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 2. New styles for achievement cards - 3D Hover */
+        .achievement-card {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(0, 168, 168, 0.3);
+            transition: all 0.4s ease-out;
+            transform-style: preserve-3d;
+        }
+        .achievement-card:hover {
+            transform: perspective(1000px) rotateX(5deg) rotateY(2deg) scale(1.03);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        .achievement-icon {
+            @apply text-4xl mb-3 text-[#00a8a8] w-full text-center;
+        }
+
+    </style>
+</head>
+<body class="antialiased">
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <!-- NEW HERO SECTION - Always visible, no scroll-reveal class -->
+        <header class="hero-section mb-16">
+            <div class="hero-card max-w-5xl mx-auto p-6 md:p-10 lg:p-12 text-center">
+                <div class="md:flex md:items-center md:text-left">
+                    <!-- Left Column: Name, Title & Objective Snippet -->
+                    <div class="md:w-2/3 md:pr-8">
+                        <h1 id="fullName" class="text-4xl md:text-5xl font-bold text-[#1f2937] mb-2">
+                            Bridging Technical Insight to Enterprise Control
+                        </h1>
+                        <h2 class="text-2xl md:text-3xl font-semibold text-[#00a8a8] mb-4">
+                            Mohamed Febin M
+                        </h2>
+                        
+                        <p class="text-gray-700 leading-relaxed text-lg">
+                            A highly adaptable professional, leveraging MCA/BCA and Oracle Aconex certification to transition technical knowledge into enterprise-level document control and workflow administration.
+                        </p>
+                    </div>
+
+                    <!-- Right Column: Contact Details (Accent Box) -->
+                    <div class="md:w-1/3 mt-8 md:mt-0">
+                        <div class="contact-box">
+                            <h3 class="text-xl font-bold mb-3 border-b border-white/50 pb-2">Contact & Presence</h3>
+                            <div class="space-y-2 text-sm">
+                                <p>📍 Jubail, Saudi Arabia</p>
+                                <p>📱 +966 544 632 002 (KSA)</p>
+                                <p>🇮🇳 +91 907 411 0951 (IND)</p>
+                                <p>📧 febinnibef1@gmail.com</p>
+                            </div>
+                            <div class="mt-4 space-y-2 font-medium">
+                                <a href="https://www.linkedin.com/in/mohamed-febin-m-7163b2227" id="linkedinUrl" class="block hover:underline contact-link" target="_blank">LinkedIn Profile &rarr;</a>
+                                <a href="https://mhdfebin.github.io/my-portfolio/" id="githubUrl" class="block hover:underline contact-link" target="_blank">Web Portfolio &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="w-24 h-1 bg-[#00a8a8] mx-auto mt-6 rounded-full hidden"></div> 
+        </header>
+        <!-- END NEW HERO SECTION -->
+
+
+        <!-- PROFESSIONAL OBJECTIVE with Graphical Frame - ADDED scroll-reveal -->
+        <section id="objective" class="max-w-4xl mx-auto mb-16 scroll-reveal">
+            <h2 class="text-2xl font-semibold mb-6 text-center text-[#00a8a8]">Professional Objective</h2>
+            <div class="card p-8 md:p-10 text-center bg-[#e8fafa] border-2 border-[#00a8a8] shadow-2xl">
+                <div class="text-5xl mb-4 text-[#00a8a8]">🎯</div>
+                <p class="text-gray-800 leading-relaxed text-lg font-medium">
+                    Seeking an entry-level technical administration, document control, or IT support role to fully utilize a strong academic background (MCA/BCA) and specialized certification (Oracle Aconex Associate). My vision is to apply foundational IT knowledge and proven professional experience in technical documentation and workflow management to streamline enterprise-level project information systems.
+                </p>
+            </div>
+        </section>
+        <!-- END UPDATED OBJECTIVE -->
+
+        <!-- SKILLS - ADDED scroll-reveal -->
+        <section id="skills" class="mb-16 scroll-reveal">
+            <h2 class="text-2xl font-semibold mb-8 text-center text-[#00a8a8]">Technical Skills</h2>
+            <div class="card p-6 md:p-8">
+                <p class="text-center text-gray-600 mb-6">A visual overview of technical proficiency across key IT domains, balanced with practical software knowledge.</p>
+                <div class="chart-container h-[350px] md:h-[450px] max-h-[50vh]">
+                    <canvas id="skillsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- EDUCATION - ADDED scroll-reveal -->
+        <section id="education" class="mb-16 scroll-reveal">
+            <h2 class="text-2xl font-semibold mb-8 text-center text-[#00a8a8]">Educational Journey</h2>
+            <div class="max-w-2xl mx-auto">
+                <div class="relative pl-8 border-l-2 border-gray-300">
+                    <div class="timeline-item mb-12">
+                        <h3 class="text-xl font-bold text-[#1f2937]">Master of Computer Applications (MCA)</h3>
+                        <p id="mcaUniversity" class="text-md text-gray-700">Nehru College of Management, Coimbatore | 2022 – 2024 (Project Pending)</p>
+                        <p class="text-sm text-gray-500 mt-2"><b>Key Coursework:</b> Advanced Database Systems, Cloud Computing, Machine Learning Fundamentals, Software Engineering.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <h3 class="text-xl font-bold text-[#1f2937]">Bachelor of Computer Applications (BCA)</h3>
+                        <p id="bcaUniversity" class="text-md text-gray-700">Sreenarayana Guru College, Coimbatore | 2019 – 2022</p>
+                        <p class="text-sm text-gray-500 mt-2"><b>Key Coursework:</b> Core Java, Web Development, Discrete Mathematics, Operating Systems.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- APPLIED EXPERIENCE - ADDED scroll-reveal -->
+        <section id="applied-experience" class="mb-16 scroll-reveal">
+            <h2 class="text-2xl font-semibold mb-8 text-center text-[#00a8a8]">Applied Academic Experience</h2>
+            <p class="text-center text-gray-600 max-w-3xl mx-auto mb-8">This flow chart illustrates the progression from core academic theory to moderate practical implementation, demonstrating the foundation needed for successful entry into an IT role.</p>
+            
+            <div class="max-w-5xl mx-auto card p-8">
+                <div class="flex flex-col md:flex-row justify-center items-center gap-4">
+                    
+                    <!-- Node 1: Theoretical Foundation (MCA/BCA) -->
+                    <div class="flex-shrink-0 w-full md:w-1/3 p-4 bg-[#e0f7f7] rounded-lg shadow-md text-center hover:shadow-lg transition-shadow duration-300">
+                        <h4 class="font-bold text-lg text-[#1f2937] mb-1">1. Core Theory (BCA/MCA)</h4>
+                        <p class="text-sm text-gray-800">DS, Algorithms, OS, Networking Fundamentals</p>
+                    </div>
+
+                    <!-- Arrow 1 -->
+                    <div class="text-4xl text-[#00a8a8] font-extrabold rotate-90 md:rotate-0 flex-shrink-0">→</div>
+
+                    <!-- Node 2: Practical Application (Moderate) -->
+                    <div class="flex-shrink-0 w-full md:w-1/3 p-4 bg-[#c0eaea] rounded-lg shadow-md text-center hover:shadow-lg transition-shadow duration-300">
+                        <h4 class="font-bold text-lg text-[#1f2937] mb-1">2. Moderate Implementation</h4>
+                        <p class="text-sm text-gray-800">Java/C++ Labs, SQL Procedures, Responsive UI/UX</p>
+                    </div>
+
+                    <!-- Arrow 2 -->
+                    <div class="text-4xl text-[#00a8a8] font-extrabold rotate-90 md:rotate-0 flex-shrink-0">→</div>
+
+                    <!-- Node 3: IT Readiness & Proficiency -->
+                    <div class="flex-shrink-0 w-full md:w-1/3 p-4 bg-[#90dcdc] rounded-lg shadow-md text-center hover:shadow-lg transition-shadow duration-300">
+                        <h4 class="font-bold text-lg text-[#1f2937] mb-1">3. IT Career Readiness</h4>
+                        <p class="text-sm text-gray-800">Problem Solving & Foundational Technical Roles</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WORK EXPERIENCE - ADDED scroll-reveal -->
+        <section id="work-experience" class="mb-16 scroll-reveal">
+            <h2 class="text-2xl font-semibold mb-8 text-center text-[#00a8a8]">Professional Workflow: Data & Document Management</h2>
+             <div class="card p-6 md:p-8 max-w-6xl mx-auto">
+                <div class="text-center mb-6">
+                    <h3 id="jobTitle" class="text-xl font-bold text-[#1f2937]">Sales Engineer - Afaq Commercial Project Supplies</h3>
+                    <p id="companyName" class="text-gray-700">March 2024 – Present | Demonstrating transferable skills from commercial administration to IT workflow.</p>
+                </div>
+                
+                <div class="flex flex-col md:flex-row justify-center items-start gap-4 text-center mt-8">
+                    
+                    <!-- Step 1: Financial Data & Accounting (Tally) -->
+                    <div class="flow-step">
+                        <div class="text-2xl mb-2 text-[#00a8a8]">💲</div>
+                        <h4 class="font-semibold text-[#1f2937]">Financial Data Entry</h4>
+                        <p class="text-sm text-gray-600">Applied **Tally knowledge** for processing invoices and updating basic accounting records.</p>
+                    </div>
+
+                    <div class="flow-arrow hidden md:block">&rarr;</div>
+                    <div class="flow-arrow md:hidden">&darr;</div>
+
+                    <!-- Step 2: Technical Document Compliance (MTCs) -->
+                    <div class="flow-step">
+                        <div class="text-2xl mb-2 text-[#00a8a8]">📜</div>
+                        <h4 class="font-semibold text-[#1f2937]">Compliance Management</h4>
+                        <p class="text-sm text-gray-600">Generated, validated, and archived **MTCs** (Material Test Certificates) as per project standards.</p>
+                    </div>
+
+                    <div class="flow-arrow hidden md:block">&rarr;</div>
+                    <div class="flow-arrow md:hidden">&darr;</div>
+
+                    <!-- Step 3: Information Dissemination (Mailing) -->
+                    <div class="flow-step">
+                        <div class="text-2xl mb-2 text-[#00a8a8]">📧</div>
+                        <h4 class="font-semibold text-[#1f2937]">Correspondence & Mailing</h4>
+                        <p class="text-sm text-gray-600">Handled crucial client/supplier mailing, ensuring secure and tracked technical document distribution.</p>
+                    </div>
+
+                    <div class="flow-arrow hidden md:block">&rarr;</div>
+                    <div class="flow-arrow md:hidden">&darr;</div>
+
+                    <!-- Step 4: IT System Readiness (Aconex/Admin) - UPDATED -->
+                    <div class="flow-step">
+                        <div class="text-2xl mb-2 text-[#00a8a8]">💻</div>
+                        <h4 class="font-semibold text-[#1f2937]">System & Workflow Readiness</h4>
+                        <p class="text-sm text-gray-600">Refined administrative skills applicable to IT roles, ready to leverage **Oracle Aconex certification** for specialized document and workflow control.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ACHIEVEMENTS & CERTIFICATIONS - ADDED scroll-reveal -->
+        <section id="achievements" class="max-w-6xl mx-auto scroll-reveal">
+            <h2 class="text-2xl font-semibold mb-8 text-center text-[#00a8a8]">Achievements & Certifications (Digital Badges)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Badge 1: Aconex Associate Certification -->
+                <div class="achievement-card">
+                    <div class="achievement-icon">🥇</div>
+                    <h3 class="text-xl font-bold text-center mb-2">Aconex Associate</h3>
+                    <p class="text-sm text-gray-600 text-center">Achieved Oracle Learning certification, demonstrating proficiency in document management and workflow administration.</p>
+                </div>
+                
+                <!-- Badge 2: Technical/IT Role Alignment -->
+                <div class="achievement-card">
+                    <div class="achievement-icon">⚙️</div>
+                    <h3 class="text-xl font-bold text-center mb-2">Technical Role Alignment</h3>
+                    <p class="text-sm text-gray-600 text-center">Seeking a specialized role that utilizes core IT knowledge (MCA/BCA) and practical expertise in Oracle Aconex.</p>
+                </div>
+                
+                <!-- Badge 3: Strong Academic Foundation -->
+                <div class="achievement-card">
+                    <div class="achievement-icon">📚</div>
+                    <h3 class="text-xl font-bold text-center mb-2">Academic Foundation</h3>
+                    <p class="text-sm text-gray-600 text-center">Graduated with a strong foundation in Data Structures, Algorithms, and Database Systems from BCA and MCA programs.</p>
+                </div>
+
+            </div>
+        </section>
+        <!-- END UPDATED ACHIEVEMENTS -->
+    </div>
+
+    <script>
+        
+        // --- SCROLL REVEAL LOGIC (New Transformation) ---
+        const sectionsToReveal = document.querySelectorAll('.scroll-reveal');
+
+        /**
+         * Checks if an element is visible in the viewport.
+         * @param {HTMLElement} el The element to check.
+         * @returns {boolean} True if the element is visible.
+         */
+        const isElementInViewport = (el) => {
+            const rect = el.getBoundingClientRect();
+            // Check if the top or bottom of the element is visible, plus a 100px buffer
+            return (
+                rect.top <= (window.innerHeight - 100 || document.documentElement.clientHeight - 100) &&
+                rect.bottom >= 0
+            );
+        };
+
+        /**
+         * Iterates over sections and adds the 'is-visible' class if they enter the viewport.
+         */
+        const handleScrollReveal = () => {
+            sectionsToReveal.forEach(section => {
+                if (isElementInViewport(section)) {
+                    section.classList.add('is-visible');
+                }
+            });
+        };
+
+        // Initialize and bind the scroll listener
+        document.addEventListener('DOMContentLoaded', () => {
+            handleScrollReveal(); // Check on load
+            window.addEventListener('scroll', handleScrollReveal); // Check on scroll
+            window.addEventListener('resize', handleScrollReveal); // Check on resize
+        });
+        // --- END SCROLL REVEAL LOGIC ---
+
+        // Chart.js Configuration (existing)
+        const tooltipTitleCallback = (tooltipItems) => {
+            const item = tooltipItems[0];
+            let label = item.chart.data.labels[item.dataIndex];
+            if (Array.isArray(label)) {
+                return label.join(' ');
+            }
+            return label;
+        };
+        
+        const defaultChartOptions = {
+            maintainAspectRatio: false,
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#1f2937'
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTitleCallback
+                    }
+                }
+            }
+        };
+
+        const skillsCtx = document.getElementById('skillsChart').getContext('2d');
+        new Chart(skillsCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Programming Languages', 'Web Technologies', 'Databases', 'Project Management (Aconex)', 'Core Concepts'],
+                datasets: [{
+                    label: 'Proficiency Level (8/10)',
+                    data: [8, 8, 8, 8, 8],
+                    backgroundColor: 'rgba(0, 168, 168, 0.2)', /* Teal with opacity */
+                    borderColor: '#00a8a8', /* Solid Teal */
+                    pointBackgroundColor: '#00a8a8',
+                    pointBorderColor: '#ffffff',
+                    pointHoverBackgroundColor: '#ffffff',
+                    pointHoverBorderColor: '#00a8a8'
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(31, 41, 55, 0.2)' }, /* Darker lines on light BG */
+                        grid: { color: 'rgba(31, 41, 55, 0.2)' },
+                        pointLabels: { color: '#1f2937', font: { size: 12 } }, /* Dark point labels */
+                        ticks: {
+                            color: '#ffffff', /* White ticks to stand out against background */
+                            backdropColor: 'rgba(31, 41, 55, 0.8)',
+                            stepSize: 2,
+                            min: 0,
+                            max: 10,
+                        }
+                    }
+                },
+                plugins: {
+                     legend: { display: true },
+                     tooltip: { callbacks: { title: tooltipTitleCallback } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
